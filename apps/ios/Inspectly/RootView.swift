@@ -15,8 +15,8 @@ struct RootView: View {
     var body: some View {
         Group {
             if session.isSignedIn {
-                if let activeOrganization {
-                    WorkspaceView(organization: activeOrganization, api: session.api) {
+                if let activeOrganization, let userID = session.profile?.id, session.organizations.contains(where: { $0.id == activeOrganization.id }) {
+                    WorkspaceView(organization: activeOrganization, api: session.api, userID: userID) {
                         self.activeOrganization = nil
                     }
                 } else {
@@ -31,6 +31,7 @@ struct RootView: View {
             }
         }
         .tint(.blue)
+        .onChange(of: session.isSignedIn) { _, signedIn in if !signedIn { activeOrganization = nil } }
     }
 
     private var signIn: some View {

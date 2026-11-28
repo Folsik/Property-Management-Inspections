@@ -7,14 +7,15 @@ struct PagedResponse<T: Decodable>: Decodable {
     let hasMore: Bool
 }
 
-struct PropertyRecord: Identifiable, Decodable, Hashable {
+struct PropertyRecord: Identifiable, Codable, Hashable {
     let id: String
     let name: String
+    let address: [String: String]?
     let version: Int64
     let updatedAt: Date
 }
 
-struct InspectionRecord: Identifiable, Decodable, Hashable {
+struct InspectionRecord: Identifiable, Codable, Hashable {
     let id: String
     let propertyId: String
     let propertyName: String
@@ -31,7 +32,7 @@ struct InspectionRecord: Identifiable, Decodable, Hashable {
     }
 }
 
-struct InspectionItemRecord: Identifiable, Decodable, Hashable {
+struct InspectionItemRecord: Identifiable, Codable, Hashable {
     let id: String
     let clientId: String
     let title: String

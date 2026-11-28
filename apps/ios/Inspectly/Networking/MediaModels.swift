@@ -1,6 +1,6 @@
 import Foundation
 
-struct InspectionMedia: Identifiable, Decodable, Hashable {
+struct InspectionMedia: Identifiable, Codable, Hashable {
     let id: String
     let mimeType: String
     let sizeBytes: Int64

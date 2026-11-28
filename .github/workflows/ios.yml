@@ -28,6 +28,12 @@ jobs:
             -destination 'generic/platform=iOS Simulator' \
             -configuration Debug CODE_SIGNING_ALLOWED=NO build
         working-directory: apps/ios
+      - name: Run offline persistence tests
+        run: |
+          set -euo pipefail
+          device=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; print(next(d["udid"] for ds in json.load(sys.stdin)["devices"].values() for d in ds if d["name"].startswith("iPhone")))')
+          xcodebuild -project Inspectly.xcodeproj -scheme Inspectly -configuration Debug -destination "id=$device" CODE_SIGNING_ALLOWED=NO test
+        working-directory: apps/ios
       - name: Check staging and production configurations
         run: python3 scripts/check_release_configuration.py
         working-directory: apps/ios

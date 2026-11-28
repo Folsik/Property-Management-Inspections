@@ -5,9 +5,9 @@ struct WorkspaceView: View {
     @EnvironmentObject private var session: SessionModel
     let onSwitchWorkspace: () -> Void
 
-    init(organization: Organization, api: APIClient, onSwitchWorkspace: @escaping () -> Void) {
+    init(organization: Organization, api: APIClient, userID: String, onSwitchWorkspace: @escaping () -> Void) {
         self.onSwitchWorkspace = onSwitchWorkspace
-        _model = StateObject(wrappedValue: WorkspaceModel(organization: organization, api: api))
+        _model = StateObject(wrappedValue: WorkspaceModel(organization: organization, api: api, userID: userID))
     }
 
     var body: some View {
@@ -105,6 +105,11 @@ struct WorkspaceView: View {
                 LabeledContent("Role", value: model.organization.role.capitalized)
                 LabeledContent("Country", value: model.organization.country)
             }
+            if ["owner", "manager"].contains(model.organization.role) {
+                Section("Team Members") {
+                    NavigationLink("Invite team member") { InviteMemberView(organization: model.organization, api: session.api) }
+                }
+            }
             Section("Your account") {
                 LabeledContent("Name", value: session.profile?.fullName ?? "")
                 LabeledContent("Phone", value: session.profile?.phone ?? "")
@@ -126,6 +131,8 @@ struct PropertyListView: View {
     @ObservedObject var model: WorkspaceModel
     @State private var showCreate = false
     @State private var name = ""
+    @State private var street = ""
+    @State private var city = ""
     @State private var saving = false
 
     var body: some View {
@@ -140,6 +147,7 @@ struct PropertyListView: View {
             ForEach(model.properties) { property in
                 VStack(alignment: .leading, spacing: 4) {
                     Text(property.name).font(.headline)
+                    Text([property.address?["street"], property.address?["city"]].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: ", ")).font(.subheadline)
                     Text("Updated \(property.updatedAt.formatted(date: .abbreviated, time: .omitted))")
                         .font(.caption).foregroundStyle(.secondary)
                 }
@@ -158,6 +166,8 @@ struct PropertyListView: View {
         .sheet(isPresented: $showCreate) {
             NavigationStack {
                 Form {
+                    TextField("Street / address", text: $street)
+                    TextField("City", text: $city)
                     TextField("Property name", text: $name)
                         .textInputAutocapitalization(.words)
                 }
@@ -171,12 +181,12 @@ struct PropertyListView: View {
                         Button("Save") {
                             saving = true
                             Task {
-                                let saved = await model.createProperty(name: name)
+                                let saved = await model.createProperty(name: name, street: street, city: city)
                                 saving = false
-                                if saved { showCreate = false; name = "" }
+                                if saved { showCreate = false; name = ""; street = ""; city = "" }
                             }
                         }
-                        .disabled(name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || saving)
+                        .disabled(name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || street.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || city.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || saving)
                     }
                 }
                 if saving { ProgressView() }

@@ -27,6 +27,15 @@ targets:
     type: application
     platform: iOS
     sources: [Inspectly]
+    info:
+      path: Generated/Info.plist
+      properties:
+        InspectlyAPIBaseURL: $(INSPECTLY_API_BASE_URL)
+        InspectlyEnvironment: $(INSPECTLY_ENVIRONMENT)
+        CFBundleDisplayName: Inspectly
+        NSCameraUsageDescription: Capture property inspection photos.
+        NSMicrophoneUsageDescription: Record inspection voice notes.
+        UILaunchScreen: {}
     dependencies:
       - sdk: libsqlite3.tbd
     settings:

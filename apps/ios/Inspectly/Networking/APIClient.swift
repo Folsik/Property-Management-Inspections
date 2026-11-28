@@ -226,11 +226,16 @@ actor APIClient {
         return try await paginate("v1/organizations/\(organizationID)/inspections/\(inspectionID)/items")
     }
 
-    func createProperty(in organizationID: String, named name: String) async throws {
+    func offlineOrigin() throws -> URL {
+        guard let baseURL else { throw APIError.invalidConfiguration }
+        return baseURL
+    }
+
+    func createProperty(in organizationID: String, named name: String, street: String, city: String) async throws {
         guard validUUID(organizationID), !name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
             throw APIError.invalidConfiguration
         }
-        let body = try encode(["name": name])
+        let body = try JSONSerialization.data(withJSONObject: ["name": name, "address": ["street": street, "city": city]])
         _ = try await authenticated("v1/organizations/\(organizationID)/properties", method: "POST", body: body)
     }
 
@@ -344,6 +349,12 @@ actor APIClient {
         }
         let path = "v1/organizations/\(organizationID)/inspections/\(inspectionID)/reports/\(mediaID)/pdf"
         return try await authenticated(path)
+    }
+
+    func invite(in organizationID: String, email: String, role: String) async throws {
+        guard validUUID(organizationID), ["manager", "inspector"].contains(role) else { throw APIError.invalidConfiguration }
+        let body = try encode(["email": email, "role": role])
+        _ = try await authenticated("v1/organizations/\(organizationID)/invitations", method: "POST", body: body)
     }
 
     func profile() async throws -> UserProfile {
